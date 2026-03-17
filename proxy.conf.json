@@ -1,0 +1,38 @@
+{
+  "/login": {
+    "target": "https://virtualcampus.kcau.ac.ke",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/lib": {
+    "target": "https://virtualcampus.kcau.ac.ke",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/r.php": {
+    "target": "https://virtualcampus.kcau.ac.ke",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/webservice": {
+    "target": "https://virtualcampus.kcau.ac.ke",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/lib/ajax": {
+    "target": "https://virtualcampus.kcau.ac.ke",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  },
+  "/pluginfile.php": {
+    "target": "https://virtualcampus.kcau.ac.ke",
+    "secure": true,
+    "changeOrigin": true,
+    "logLevel": "warn"
+  }
+}

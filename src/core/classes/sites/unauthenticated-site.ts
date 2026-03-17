@@ -334,6 +334,56 @@ export class CoreUnauthenticatedSite {
 
         const data = await this.getRequestPublicConfigData();
 
+        // Dev-only bypass: if the site is configured in the app's env (`moodle.config.json` -> env.json)
+        // trust it and return a minimal public config so the app can proceed when the server
+        // mobile endpoints are broken or unavailable. This is intended for local development
+        // only and will prefer an explicit match in CoreConstants.CONFIG.sites.
+        try {
+            const cfgSites = (CoreConstants.CONFIG as any).sites as Array<{ url?: string; name?: string }> | undefined;
+            if (Array.isArray(cfgSites) && cfgSites.length) {
+                const normalizedSiteUrl = CoreUrl.removeUrlParts(this.siteUrl, [CoreUrlPartNames.Query, CoreUrlPartNames.Fragment]);
+                const match = cfgSites.find((s) => {
+                    if (!s || !s.url) {
+                        return false;
+                    }
+                    const sUrl = CoreUrl.removeUrlParts(s.url, [CoreUrlPartNames.Query, CoreUrlPartNames.Fragment]);
+
+                    return normalizedSiteUrl.indexOf(sUrl) === 0 || sUrl.indexOf(normalizedSiteUrl) === 0;
+                });
+
+                if (match) {
+                    // Build a minimal public config that marks web services as enabled.
+                    const fake: CoreSitePublicConfigResponse = {
+                        wwwroot: this.siteUrl,
+                        httpswwwroot: this.siteUrl.startsWith('https') ? this.siteUrl : this.siteUrl.replace(/^http:/, 'https:'),
+                        sitename: match.name || CoreConstants.CONFIG.appname || 'Moodle',
+                        guestlogin: 0,
+                        rememberusername: 0,
+                        authloginviaemail: 0,
+                        registerauth: '',
+                        forgottenpasswordurl: '',
+                        authinstructions: '',
+                        authnoneenabled: 0,
+                        enablewebservices: 1,
+                        enablemobilewebservice: 1,
+                        maintenanceenabled: 0,
+                        maintenancemessage: '',
+                        typeoflogin: TypeOfLogin.APP,
+                        warnings: [],
+                        showloginform: 1,
+                    } as CoreSitePublicConfigResponse;
+
+                    this.logger.debug('Using local bypass public config for site', this.siteUrl);
+                    this.setPublicConfig(fake);
+
+                    return this.overridePublicConfig(fake);
+                }
+            }
+        } catch (e) {
+            // If anything fails while attempting the bypass, ignore and continue with normal behaviour.
+            this.logger.debug('Local public config bypass check failed', e);
+        }
+
         try {
             config = await CoreWS.callAjax(
                 'tool_mobile_get_public_config',

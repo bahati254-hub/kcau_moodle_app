@@ -28,5 +28,6 @@ for ((i=0; i<total; ++i)); do
 done
 
 # Serve app.
-echo "> NODE_OPTIONS=--max-old-space-size=4096 ng run app:$angulartarget ${args[@]}"
-NODE_OPTIONS=--max-old-space-size=4096 ng run "app:$angulartarget" ${args[@]}
+# Use a proxy config during development to avoid CORS issues when calling the Moodle site.
+echo "> NODE_OPTIONS=--max-old-space-size=4096 ng run app:$angulartarget ${args[@]} --proxy-config proxy.conf.json"
+                                                                                  NODE_OPTIONS=--max-old-space-size=4096 ng run "app:$angulartarget" ${args[@]} --proxy-config proxy.conf.json
