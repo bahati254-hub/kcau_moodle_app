@@ -1,0 +1,30 @@
+<div class="core-external-login">
+  <div class="logo">
+    <img src="/assets/img/login_logo.png" alt="Logo">
+  </div>
+  <h2>Log in to Virtual Campus</h2>
+  <button class="google" (click)="openLogin()">
+    <img src="/assets/img/login/google-icon.svg" alt="Google" />
+    <span>Continue with Google</span>
+  </button>
+</div>
+<ion-content class="ion-padding core-external-login-content">
+  <div class="core-external-login-inner">
+    <button class="core-external-login-close" aria-label="Close" (click)="closeModal()">✕</button>
+
+    <h1 class="core-external-login-heading">Log in to {{ siteName || 'your site' }}</h1>
+
+    <div class="core-external-login-divider" role="separator"></div>
+
+    <h3 class="core-external-login-subtitle">Log in using your account on:</h3>
+
+    <div class="core-external-login-button-wrap">
+      <ion-button expand="block" class="google-btn" (click)="openLogin()" fill="clear">
+        <div class="google-inner">
+          <img src="assets/img/login/google-icon.png" alt="Google" />
+          <span>Google</span>
+        </div>
+      </ion-button>
+    </div>
+  </div>
+</ion-content>

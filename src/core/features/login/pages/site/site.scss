@@ -1,120 +1,279 @@
 @use "theme/globals" as *;
 
 :host {
-    --list-item-max-width: 600px;
-}
-
-.core-login-site-connect {
-    margin-top: 1.4rem;
-}
-
-.item ion-thumbnail {
-    min-width: 50px;
-    min-height: 50px;
-    width: 50px;
-    height: 50px;
-    border-radius: 20%;
-    box-shadow: 0 0 4px var(--gray-200);
-    text-align: center;
-    overflow: hidden;
-
-    img {
-        max-height: 50px;
-        max-width: fit-content;
-        width: auto;
-        height: auto;
-        margin: 0 auto;
-        margin-left: 50%;
-        object-fit: cover;
-        object-position: 50% 50%;
-        @include transform(translate3d(-50%,0,0));
-    }
-    ion-icon {
-        margin: 0 auto;
-        font-size: #{dynamic-font(35px)};
-        height: 50px;
-    }
-}
-
-:host-context([dir="rtl"]) {
-
-    .item ion-thumbnail img {
-        margin-left: 0;
-        margin-right: 50%;
-    }
-
-}
-
-.core-login-site-logo,
-.core-login-site-list,
-.core-login-site-list-found {
-    visibility: visible;
-    opacity: 1;
-    transition: all 0.7s ease-in-out;
-    max-height: 9999px;
-
-    &.hidden {
-        opacity: 0;
-        visibility: hidden;
-        margin-top: 0;
-        margin-bottom: 0;
-        padding: 0;
-        max-height: 0;
-        display: block !important; /** Avoid breaking the animation */
-    }
-}
-
-.core-login-site-list-found.dimmed {
-    pointer-events: none;
+    --list-item-max-width: 960px;
+    min-height: 100vh;
+    /* Render the PNG background fullscreen and keep the page transparent so it shows through. */
+    /* prefer PNG when available, fall back to SVG otherwise */
+    background-image: url('/assets/img/background_image.png'), url('/assets/img/background_image.svg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-color: transparent;
     position: relative;
+    z-index: 0;
 }
 
-.core-login-site-list-loading {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-    height: 100%;
+:host ion-content {
+    background: transparent !important;
+    color: #0d2257;
+}
+
+/* Force top-level app/body backgrounds to be transparent so the host background is visible. */
+:host ::ng-deep html,
+:host ::ng-deep body,
+:host ::ng-deep ion-app,
+:host ::ng-deep ion-router-outlet,
+:host ::ng-deep .app-root {
+    background: transparent !important;
+}
+
+/* Ensure header/backdrop areas don't draw opaque backgrounds */
+:host ::ng-deep ion-header,
+:host ::ng-deep .app-header,
+:host ::ng-deep .toolbar-background {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Make header and toolbar transparent so the background image is visible behind them. */
+:host ion-header,
+:host ion-header .toolbar-background,
+:host ion-toolbar {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Hide global/site-logo and other login_logo images on this page so only the KCA hero is visible. */
+:host ::ng-deep core-site-logo {
+    display: none !important;
+}
+
+:host ::ng-deep img[src*="login_logo.png"]:not(.kca-login-logo) {
+    display: none !important;
+}
+
+.kca-login-hero {
+    min-height: 100vh;
     display: flex;
-    align-content: center;
     align-items: center;
-    background-color: rgb(255 255 255 / 50%);
-    z-index: 1;
-    ion-spinner {
-        margin: 0 auto;
-    }
+    justify-content: center;
+    padding: 1.5rem;
+    box-sizing: border-box;
 }
 
-.core-login-site-nolist-loading {
-    margin-top: 16px;
+.kca-login-hero__content {
+    /* make the hero content stretch to most of the viewport so it effectively covers the page */
+    width: 100%;
+    max-width: 1200px;
+    text-align: center;
+    padding: 2.25rem 2.4rem;
+    position: relative;
+    min-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    /* make the content container itself transparent so the background image shows through */
+    background: transparent;
+}
+
+.kca-login-logo {
+    max-width: 420px;
+    width: 52%;
+    height: auto;
+    margin: 0 auto 1.1rem;
+    display: block;
+}
+
+/* translucent full-page panel so the PNG background is visible behind it.
+   Reduce the inset to make the panel cover most of the page. */
+.kca-login-hero__content::before {
+    /* remove translucent overlay so background image is fully visible */
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    border-radius: 0;
+    box-shadow: none;
+    z-index: 0;
+}
+
+/* Ensure the actual content layers above the translucent panel */
+.kca-login-hero__content > * {
+    position: relative;
+    z-index: 2;
+}
+
+.kca-login-hero h1 {
+    margin: 0 0 0.5rem;
+    font-size: 2.4rem;
+    color: #1f3b7f;
+    font-weight: 700;
+}
+
+.kca-login-subtitle {
+    margin: 0 0 1.5rem;
+    color: #1d2e5d;
+    font-size: 1.15rem;
+    letter-spacing: 0.02em;
+    position: relative;
+    display: inline-block;
+}
+
+/* short decorative underline */
+.kca-login-subtitle::after {
+    content: '';
+    display: block;
+    height: 6px;
+    width: 96px;
+    background: linear-gradient(90deg, #cf9b45, #f3dca8);
+    border-radius: 6px;
+    margin: 10px auto 0;
+    box-shadow: 0 8px 20px rgba(207,155,69,0.22);
+}
+
+.kca-site-card-list {
+    display: block;
+    gap: 1rem;
+    margin: 0 auto 1.6rem;
+    width: min(100%, 760px);
     text-align: center;
 }
 
-.item.core-login-site-list-title {
-    ion-label, ion-label h2.item-heading {
-        margin-top: 0;
-    }
+.kca-site-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    position: relative;
+    /* make the card mostly transparent so background image shows through */
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.04);
+    border-radius: 26px;
+    padding: 1rem 1.4rem 1rem 1rem;
+    box-shadow: 0 10px 24px rgba(2,8,30,0.14);
+    transition: transform .18s ease, box-shadow .18s ease;
+    text-align: left;
+    color: #102753;
+    overflow: visible;
+    max-width: 760px;
+    margin: 0 auto;
 }
 
-@include media-breakpoint-up(md) {
-    ion-content .core-login-site-logo {
-        margin-top: 20%;
-        &.hidden {
-            margin-top: 0;
-        }
-    }
+    /* gold capsule on the right (overlay) */
+
+.kca-site-card::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 120px;
+    height: calc(100% - 22px);
+    background: linear-gradient(90deg, #c9923d 0%, #f1d7a2 100%);
+    border-radius: 28px;
+    box-shadow: inset 0 -8px 18px rgba(0,0,0,0.22), 0 18px 40px rgba(2,6,20,0.28);
+    z-index: 1;
 }
 
-.core-login-entered-site {
-    background-color: var(--light);
-
-    ion-thumbnail {
-        box-shadow: 0 0 4px var(--gray-300);
-    }
+.kca-site-card__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding-right: 148px; /* reserve space for the gold capsule */
+    z-index: 2; /* sit above card background, below action which is above capsule */
 }
 
-.core-login-default-icon {
-    filter: grayscale(100%);
+.kca-site-card__title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #102753;
+}
+
+.kca-site-card__meta {
+    font-size: 0.9rem;
+    color: #b88632; /* warm gold for the domain */
+}
+
+.kca-site-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 22px rgba(0, 0, 0, 0.25);
+}
+
+.kca-site-card__icon {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: #12315f; /* deep navy */
+    display: grid;
+    place-items: center;
+    color: #ffd37a; /* gold */
+    margin-right: 16px;
+    font-size: 1.4rem;
+    flex-shrink: 0;
+    box-shadow: 0 8px 18px rgba(15,23,63,0.30), inset 0 2px 6px rgba(255,255,255,0.06);
+    border: 4px solid rgba(255, 236, 198, 0.06);
+}
+
+/* content/title/meta handled above */
+
+.kca-site-card__action {
+    position: absolute;
+    right: 34px; /* center over the gold capsule */
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3; /* above capsule and content */
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+}
+.kca-site-card__action ion-icon {
+    color: #fff;
+    font-size: 22px;
+    text-shadow: 0 3px 10px rgba(0,0,0,0.35);
+}
+
+.kca-need-help {
+    margin-top: 1.2rem;
+    --border-radius: 28px;
+    --padding-start: 1.2rem;
+    --padding-end: 1.2rem;
+    border: 1px solid #1f3b7f;
+    color: #1f3b7f;
+    font-weight: 600;
+}
+
+/* center the need-help pill within the hero content */
+.kca-login-hero__content > .kca-need-help {
+    margin-left: auto;
+    margin-right: auto;
+    display: inline-flex;
+    align-items: center;
+}
+/* end hero styles */
+
+@media (max-width: 767px) {
+    .kca-login-hero__content {
+        padding: 1.2rem;
+        border-radius: 14px;
+    }
+
+    .kca-login-logo { max-width: 180px; }
+
+    .kca-login-hero h1 { font-size: 1.8rem; }
+
+    .kca-site-card {
+        padding: 0.9rem 1rem;
+        border-radius: 14px;
+    }
+
+    .kca-login-subtitle {
+        font-size: 1rem;
+    }
 }

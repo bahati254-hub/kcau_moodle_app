@@ -89,10 +89,11 @@
     "customurlscheme": "moodlemobile",
     "sites": [
         {
-                "url": "https://virtualcampus.kcau.ac.ke/login/index.php?loginredirect=1",
+            "url": "https://virtualcampus.kcau.ac.ke/login/",
             "name": "Virtual Campus KCAU"
         }
     ],
+    "showSitePageWhenSingleFixedSite": true,
     "multisitesdisplay": "",
     "sitefindersettings": {},
     "onlyallowlistedsites": false,

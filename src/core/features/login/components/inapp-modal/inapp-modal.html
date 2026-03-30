@@ -1,0 +1,26 @@
+<div class="core-inapp-modal"></div>
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-button (click)="closeModal()">{{ 'core.back' | translate }}</ion-button>
+    </ion-buttons>
+    <ion-title />
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="openInBrowser()">{{ 'core.openinbrowser' | translate }}</ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="core-inapp-modal-content">
+  <div class="core-inapp-iframe-wrapper">
+    @if (safeUrl) {
+      <iframe
+        [src]="safeUrl"
+        frameborder="0"
+        title="In-app site view"
+        (load)="onIFrameLoad()"
+        (error)="onIFrameError()"
+        sandbox="allow-forms allow-scripts allow-same-origin allow-popups"></iframe>
+    }
+  </div>
+</ion-content>

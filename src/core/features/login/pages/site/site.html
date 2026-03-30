@@ -1,4 +1,4 @@
-<ion-header>
+<ion-header class="core-login-site-header">
     <ion-toolbar>
         <ion-buttons slot="start">
             <ion-back-button [text]="'core.back' | translate" />
@@ -15,11 +15,10 @@
         </ion-buttons>
     </ion-toolbar>
 </ion-header>
-<ion-content class="ion-padding">
-    <div class="list-item-limited-width">
-        <div class="ion-text-center ion-padding ion-margin-bottom core-login-site-logo" [class.hidden]="hasSites || enteredSiteUrl">
-            <img src="assets/img/login_logo.png" class="avatar-full login-logo" [alt]="'core.login.logoof' | translate: { $a: appName }">
-        </div>
+<ion-content class="ion-padding core-login-site-page">
+    <div class="list-item-limited-width core-login-connect-shell" [class.core-login-connect-shell--fixed]="fixedSites && siteSelector === 'list'">
+        <div class="core-login-connect-stage">
+            <!-- default logo removed: use KCA-branded hero logo only -->
         @if (!fixedSites && siteForm) {
             <form [formGroup]="siteForm" (ngSubmit)="connect(siteForm.value.siteUrl, $event)" #siteFormEl>
                 <!-- Form to input the site URL if there are no fixed sites. -->
@@ -92,22 +91,33 @@
 
         @if (fixedSites) {
 
-            <!-- Pick the site from a list of fixed sites. -->
+            <!-- New fixed-site hero layout for KCA style. -->
             @if (siteSelector === 'list') {
-                <ion-list>
-                    <ion-item>
-                        <ion-label>
-                            <h2 class="item-heading">{{ 'core.login.selectsite' | translate }}</h2>
-                        </ion-label>
-                    </ion-item>
-                    @if (fixedSites.length > 4) {
-                        <ion-searchbar [(ngModel)]="filter" (ionInput)="filterChanged($event)" (ionCancel)="filterChanged()"
-                            [placeholder]="'core.login.findyoursite' | translate" />
-                    }
-                    <ng-container *ngFor="let site of filteredSites">
-                        <ng-container *ngTemplateOutlet="sitelisting; context: {site: site}" />
-                    </ng-container>
-                </ion-list>
+                <section class="kca-login-hero">
+                    <div class="kca-login-hero__content">
+                        <img src="assets/img/login_logo.png" class="kca-login-logo" alt="KCA University logo" />
+                        <h1>{{ 'core.login.connecttomoodle' | translate }}</h1>
+
+
+                        <div class="kca-site-card-list">
+                            <button *ngFor="let site of filteredSites" type="button" class="kca-site-card" (click)="connect(site.url, $event)" [attr.aria-label]="site.name">
+                                <span class="kca-site-card__icon" aria-hidden="true">
+                                    <ion-icon name="fas-graduation-cap" aria-hidden="true" />
+                                </span>
+                                <span class="kca-site-card__content">
+                                    <span class="kca-site-card__title">{{ site.title || site.name }}</span>
+                                    <span class="kca-site-card__meta">{{ site.noProtocolUrl || site.url }}</span>
+                                </span>
+                                <span class="kca-site-card__action" aria-hidden="true"><ion-icon name="fas-chevron-right" /></span>
+                            </button>
+                        </div>
+
+                        <ion-button class="kca-need-help" fill="outline" (click)="showHelp()" aria-haspopup="dialog">
+                            <ion-icon slot="start" name="fas-circle-question" aria-hidden="true" />
+                            {{ 'core.needhelp' | translate }}
+                        </ion-button>
+                    </div>
+                </section>
             }
 
         }
@@ -124,11 +134,8 @@
 
         }
 
-        <!-- Help. -->
-        <ion-button class="ion-margin-top core-login-need-help core-button-as-link ion-text-wrap" (click)="showHelp()"
-            aria-haspopup="dialog" expand="block" fill="clear">
-            {{ 'core.needhelp' | translate }}
-        </ion-button>
+        <!-- bottom generic help removed; hero 'Need help?' button present in KCA layout -->
+        </div>
     </div>
 </ion-content>
 

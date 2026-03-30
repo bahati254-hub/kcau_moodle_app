@@ -1,0 +1,107 @@
+.core-external-login {
+  text-align: center;
+  padding: 1.5rem;
+
+  .logo img { max-width: 220px; margin: 0 auto 1rem; }
+
+  h2 { margin: .5rem 0 1rem; font-weight: 600; }
+
+  button.google {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem 1rem;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid rgba(0,0,0,0.08);
+  }
+}
+:host {
+  --padding: 1.25rem;
+}
+
+.core-external-login-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.core-external-login-inner {
+  width: 100%;
+  max-width: 720px;
+  background: var(--ion-color-light);
+  border-radius: 10px;
+  padding: var(--padding);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+.core-external-login-inner {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  background: var(--ion-color-light);
+  border-radius: 10px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+.core-external-login-close {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  background: transparent;
+  border: none;
+  font-size: 1.25rem;
+  color: rgba(0,0,0,0.6);
+}
+
+.core-external-login-heading {
+  font-size: 2.75rem;
+  margin: 0 0 0.75rem 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--ion-color-primary-contrast);
+}
+
+.core-external-login-divider {
+  height: 1px;
+  background: var(--ion-color-step-50, #e6e6e6);
+  margin: 0.5rem 0 1.25rem 0;
+}
+
+.core-external-login-subtitle {
+  font-size: 1.125rem;
+  margin: 0 0 1.25rem 0;
+  color: rgba(0,0,0,0.8);
+  text-align: left;
+}
+
+.core-external-login-button-wrap {
+  padding-top: 0.75rem;
+}
+
+.google-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  --padding-top: 0.9rem;
+  --padding-bottom: 0.9rem;
+  --border-radius: 8px;
+  background: #fff;
+  border: 1px solid #ececec;
+  color: #111;
+  height: auto;
+}
+
+.google-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  justify-content: center;
+}
+
+.google-btn img {
+  width: 28px;
+  height: 28px;
+}

@@ -310,7 +310,18 @@ export class CoreLoginHelperProvider {
         const sites = await this.getAvailableSites();
 
         if (sites.length === 1) {
-            // Fixed URL is set, go to credentials page.
+            // Fixed URL is set. If configured to show the site page even when a single fixed site
+            // exists, return the site page route so the user sees the "Connect to Moodle" screen
+            // (prefilled). Otherwise go straight to credentials.
+            try {
+                const cfg = (CoreConstants.CONFIG as any) || {};
+                if (cfg.showSitePageWhenSingleFixedSite) {
+                    return ['/login/site', { showKeyboard }];
+                }
+            } catch (e) {
+                // Ignore and fallback to default behaviour.
+            }
+
             return ['/login/credentials', { siteUrl: sites[0].url }];
         }
 

@@ -48,6 +48,8 @@ import { CoreLoadings } from '@services/overlays/loadings';
 import { CorePromiseUtils } from '@static/promise-utils';
 import { CoreCountries } from '@static/countries';
 import { CoreAlerts } from '@services/overlays/alerts';
+import { CoreOpener } from '@static/opener';
+import { CorePlatform } from '@services/platform';
 import { CoreSharedModule } from '@/core/shared.module';
 
 /**
@@ -279,6 +281,63 @@ export default class CoreLoginSitePage implements OnInit {
         }
 
         url = url.trim();
+
+        // If the URL matches one of the configured fixed sites, open the site root in the browser
+        // instead of going to the credentials/login page. This lets users open the site landing
+        // page (not the app login) when they tap the fixed site entry.
+        try {
+            const availableSites = await CoreLoginHelper.getAvailableSites();
+            const matched = availableSites.find((s) => CoreUrl.sameDomainAndPath(url, s.url));
+
+            if (matched) {
+                // Use the site root (remove query/fragment).
+                const siteRoot = CoreUrl.removeUrlParts(matched.url, [CoreUrlPartNames.Query, CoreUrlPartNames.Fragment]);
+
+                // If running on a mobile device (Cordova) use the native InAppBrowser plugin.
+                // When running in the browser (dev server) show an embedded iframe modal so it stays inside the app UI.
+                const isMobile = CorePlatform.isMobile();
+                console.debug('Connect page: matched fixed site', siteRoot, 'isMobile=', isMobile);
+
+                if (isMobile) {
+                    // On mobile use the native InAppBrowser plugin.
+                    CoreOpener.openInApp(siteRoot);
+                } else {
+                    // On web/desktop, many Moodle sites disallow framing (X-Frame-Options/CSP).
+                    // Instead of attempting an iframe that will be blocked, open the site in the system browser.
+                    // This avoids the "refused to connect" iframe error and provides a reliable fallback.
+                    await CoreOpener.openInBrowser(siteRoot, { showBrowserWarning: false });
+                }
+
+                return;
+            }
+        } catch (error) {
+            // If anything fails while trying to open the external site, fall back to the normal flow.
+            // Continue to the usual site check/login behaviour below.
+            // eslint-disable-next-line no-console
+            console.debug('Could not open fixed site externally, falling back to connect flow.', error);
+        }
+
+        // If the URL matches the Virtual Campus site, open the Moodle login page directly
+        // rather than going through the normal site-check flow. On mobile use InAppBrowser,
+        // on web/desktop open the system browser.
+        if (url.match(/virtualcampus\.kcau\.ac\.ke/)) {
+            const loginUrl = 'https://virtualcampus.kcau.ac.ke/login/index.php';
+
+            try {
+                if (CorePlatform.isMobile()) {
+                    CoreOpener.openInApp(loginUrl);
+                } else {
+                    // open in system browser on web/desktop to avoid framing/csp issues.
+                    await CoreOpener.openInBrowser(loginUrl, { showBrowserWarning: false });
+                }
+
+                return;
+            } catch (e) {
+                // If opening externally fails, fall back to the normal connect flow below.
+                // eslint-disable-next-line no-console
+                console.debug('Could not open Virtual Campus login directly, continuing connect flow.', e);
+            }
+        }
 
         if (url.match(/^(https?:\/\/)?campus\.example\.edu/)) {
             this.showLoginIssue(url, new CoreError(Translate.instant('core.login.errorexampleurl')));
